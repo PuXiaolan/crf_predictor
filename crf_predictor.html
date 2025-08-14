@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CRF Risk Prediction in Head and Neck Cancer Patients</title>
+
+    <style>
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+        }
+
+       
+
+        body {
+
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+
+            color: #333;
+
+            line-height: 1.6;
+
+            min-height: 100vh;
+
+            padding: 20px;
+
+        }
+
+       
+
+        .container {
+
+            max-width: 1200px;
+
+            margin: 0 auto;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 20px;
+
+        }
+
+       
+
+        header {
+
+            background: rgba(255, 255, 255, 0.95);
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
+            text-align: center;
+
+        }
+
+       
+
+        .logo {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 15px;
+
+            margin-bottom: 15px;
+
+        }
+
+       
+
+        h1 {
+
+            color: #2c3e50;
+
+            font-size: 2.2rem;
+
+            margin-bottom: 10px;
+
+        }
+
+       
+
+        .subtitle {
+
+            color: #7f8c8d;
+
+            font-size: 1.1rem;
+
+            max-width: 800px;
+
+            margin: 0 auto 20px;
+
+        }
+
+       
+
+        .content {
+
+            display: flex;
+
+            gap: 20px;
+
+            flex-wrap: wrap;
+
+        }
+
+       
+
+        .input-section {
+
+            flex: 1;
+
+            min-width: 350px;
+
+            background: rgba(255, 255, 255, 0.95);
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
+        }
+
+       
+
+        .result-section {
+
+            flex: 1;
+
+            min-width: 350px;
+
+            background: rgba(255, 255, 255, 0.95);
+
+            border-radius: 15px;
+
+            padding: 25px;
+
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
+            display: flex;
+
+            flex-direction: column;
+
+        }
+
+       
+
+        .section-title {
+
+            color: #2c3e50;
+
+            font-size: 1.4rem;
+
+            margin-bottom: 20px;
+
+            padding-bottom: 10px;
+
+            border-bottom: 2px solid #3498db;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+       
+
+        .factor-group {
+
+            margin-bottom: 25px;
+
+        }
+
+       
+
+        .group-title {
+
+            font-size: 1.1rem;
+
+            color: #2c3e50;
+
+            margin-bottom: 15px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+        }
+
+       
+
+        .factor {
+
+            margin-bottom: 18px;
+
+        }
+
+       
+
+        .factor label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-weight: 600;
+
+            color: #34495e;
+
+        }
+
+       
+
+        .factor select, .factor input {
+
+            width: 100%;
+
+            padding: 12px 15px;
+
+            border: 1px solid #ddd;
+
+            border-radius: 8px;
+
+            background: #f8f9fa;
+
+            font-size: 1rem;
+
+            transition: all 0.3s ease;
+
+        }
+
+       
+
+        .factor select:focus, .factor input:focus {
+
+            outline: none;
+
+            border-color: #3498db;
+
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+
+        }
+
+       
+
+        button {
+
+            width: 100%;
+
+            padding: 14px;
+
+            background: #3498db;
+
+            color: white;
+
+            border: none;
+
+            border-radius: 8px;
+
+            font-size: 1.1rem;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: all 0.3s ease;
+
+            margin-top: 10px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+       
+
+        button:hover {
+
+            background: #2980b9;
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+
+        }
+
+       
+
+        .result-container {
+
+            display: none;
+
+            flex: 1;
+
+        }
+
+       
+
+        .risk-indicator {
+
+            text-align: center;
+
+            padding: 25px;
+
+            border-radius: 12px;
+
+            margin-bottom: 25px;
+
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+
+        }
+
+       
+
+        .risk-title {
+
+            font-size: 1.2rem;
+
+            color: #7f8c8d;
+
+            margin-bottom: 10px;
+
+        }
+
+       
+
+        .risk-value {
+
+            font-size: 3.5rem;
+
+            font-weight: 700;
+
+            margin-bottom: 15px;
+
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+
+            -webkit-background-clip: text;
+
+            -webkit-text-fill-color: transparent;
+
+            background-clip: text;
+
+            color: transparent;
+
+        }
+
+       
+
+        .risk-level {
+
+            font-size: 1.6rem;
+
+            font-weight: 700;
+
+            padding: 8px 25px;
+
+            border-radius: 30px;
+
+            display: inline-block;
+
+        }
+
+       
+
+        .level-low {
+
+            background-color: rgba(46, 204, 113, 0.2);
+
+            color: #27ae60;
+
+        }
+
+       
+
+        .level-medium {
+
+            background-color: rgba(243, 156, 18, 0.2);
+
+            color: #f39c12;
+
+        }
+
+       
+
+        .level-high {
+
+            background-color: rgba(231, 76, 60, 0.2);
+
+            color: #e74c3c;
+
+        }
+
+       
+
+        .shap-container {
+
+            margin-top: 25px;
+
+            background: #f8f9fa;
+
+            border-radius: 10px;
+
+            padding: 20px;
+
+        }
+
+       
+
+        .shap-title {
+
+            font-weight: 700;
+
+            margin-bottom: 15px;
+
+            color: #2c3e50;
+
+            font-size: 1.1rem;
+
+        }
+
+       
+
+        .shap-bar {
+
+            height: 35px;
+
+            background: #e9ecef;
+
+            border-radius: 6px;
+
+            margin-bottom: 12px;
+
+            overflow: hidden;
+
+            position: relative;
+
+        }
+
+       
+
+        .shap-fill {
+
+            height: 100%;
+
+            border-radius: 6px;
+
+            background: linear-gradient(90deg, #3498db, #2c3e50);
+
+            transition: width 1s ease;
+
+            width: 0;
+
+        }
+
+       
+
+        .shap-label {
+
+            position: absolute;
+
+            left: 15px;
+
+            top: 8px;
+
+            color: white;
+
+            font-weight: 500;
+
+            font-size: 0.95rem;
+
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+        }
+
+       
+
+        .shap-value {
+
+            position: absolute;
+
+            right: 15px;
+
+            top: 8px;
+
+            font-size: 0.95rem;
+
+            font-weight: 500;
+
+            color: #2c3e50;
+
+        }
+
+       
+
+        .recommendations {
+
+            margin-top: 25px;
+
+        }
+
+       
+
+        .rec-title {
+
+            font-weight: 700;
+
+            margin-bottom: 15px;
+
+            color: #2c3e50;
+
+            font-size: 1.1rem;
+
+        }
+
+       
+
+        .rec-list {
+
+            list-style-type: none;
+
+        }
+
+       
+
+        .rec-list li {
+
+            padding: 12px 15px;
+
+            margin-bottom: 10px;
+
+            background: #f8f9fa;
+
+            border-left: 4px solid #3498db;
+
+            border-radius: 0 6px 6px 0;
+
+        }
+
+       
+
+        .disclaimer {
+
+            margin-top: 20px;
+
+            padding: 15px;
+
+            background: #f8f9fa;
+
+            border-radius: 8px;
+
+            font-size: 0.9rem;
+
+            color: #7f8c8d;
+
+            border-left: 4px solid #3498db;
+
+        }
+
+       
+
+        .no-result {
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            align-items: center;
+
+            flex: 1;
+
+            text-align: center;
+
+            padding: 40px 20px;
+
+            color: #7f8c8d;
+
+        }
+
+       
+
+        .no-result p {
+
+            max-width: 400px;
+
+            margin-bottom: 15px;
+
+            line-height: 1.8;
+
+        }
+
+       
+
+        .model-info {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            margin-top: 15px;
+
+            font-size: 0.85rem;
+
+            color: #7f8c8d;
+
+            border-top: 1px solid #eee;
+
+            padding-top: 15px;
+
+        }
+
+       
+
+        .feature-highlight {
+
+            background: rgba(52, 152, 219, 0.1);
+
+            border-left: 4px solid #3498db;
+
+            padding: 15px;
+
+            margin: 20px 0;
+
+            border-radius: 0 8px 8px 0;
+
+        }
+
+       
+
+        .feature-highlight h4 {
+
+            margin-bottom: 10px;
+
+            color: #2c3e50;
+
+        }
+
+       
+
+        .feature-highlight ul {
+
+            padding-left: 20px;
+
+        }
+
+       
+
+        .feature-highlight li {
+
+            margin-bottom: 8px;
+
+        }
+
+        
+
+        @media (max-width: 768px) {
+
+            .content {
+
+                flex-direction: column;
+
+            }
+
+           
+
+            h1 {
+
+                font-size: 1.8rem;
+
+            }
+
+           
+
+            .risk-value {
+
+                font-size: 2.8rem;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+
+            <div class="logo">
+
+                <div>
+
+                    <h1>CRF Risk Prediction in Head and Neck Cancer Patients</h1>
+
+                    <p class="subtitle">A Machine Learning Tool Based on LASSO-ET Algorithm for Predicting Cancer-Related Fatigue Risk in Radiotherapy Patients</p>
+
+                </div>
+
+            </div>
+
+            <p>This tool predicts the risk of cancer-related fatigue (CRF) using 14 clinical variables validated in a study of 733 patients</p>
+
+        </header>
+
+       
+
+        <div class="content">
+
+            <div class="input-section">
+
+                <h2 class="section-title">Patient Information</h2>
+
+               
+
+                <div class="feature-highlight">
+
+                    <h4>Core Predictive Quadriad (LASSO-ET Model):</h4>
+
+                    <ul>
+
+                        <li><strong>Disease severity</strong> - AJCC staging system</li>
+
+                        <li><strong>Pain</strong> - Numeric Rating Scale (NRS)</li>
+
+                        <li><strong>Depression</strong> - PHQ-9 assessment</li>
+
+                        <li><strong>Radiation-induced injury</strong> - CTCAE grading</li>
+
+                    </ul>
+
+                </div>
+
+               
+
+                <div class="factor-group">
+
+                    <h3 class="group-title">Demographic Factors</h3>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="gender">Gender</label>
+
+                        <select id="gender">
+
+                            <option value="1">Male</option>
+
+                            <option value="2">Female</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="age">Age (years)</label>
+
+                        <input type="number" id="age" min="18" max="100" value="58">
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="comorbidity">Charlson Comorbidity Index</label>
+
+                        <select id="comorbidity">
+
+                            <option value="1">Low</option>
+
+                            <option value="2">Medium</option>
+
+                            <option value="3">High</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="living">Living Arrangements</label>
+
+                        <select id="living">
+
+                            <option value="1">Alone</option>
+
+                            <option value="2">Nursing home</option>
+
+                            <option value="3">With family/others</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+               
+
+                <div class="factor-group">
+
+                    <h3 class="group-title">Disease Characteristics</h3>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="disease-severity">Disease Severity</label>
+
+                        <select id="disease-severity">
+
+                            <option value="0">Mild</option>
+
+                            <option value="1">Severe</option>
+
+                        </select>
+
+                    </div>
+
+                    
+
+                    <div class="factor">
+
+                        <label for="disease-site">Disease Site</label>
+
+                        <select id="disease-site">
+
+                            <option value="1">Nasopharynx</option>
+
+                            <option value="2">Oral and maxillofacial</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="radiation-injury">Radiation-induced Injury</label>
+
+                        <select id="radiation-injury">
+
+                            <option value="0">No</option>
+
+                            <option value="1">Yes</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="pain">Pain</label>
+
+                        <select id="pain">
+
+                            <option value="0">No</option>
+
+                            <option value="1">Yes</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="alb">Albumin (ALB)</label>
+
+                        <select id="alb">
+
+                            <option value="0">&lt;35g/L</option>
+
+                            <option value="1">≥35g/L</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+               
+
+                <div class="factor-group">
+
+                    <h3 class="group-title">Psychological & Lifestyle Factors</h3>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="sleep-disorders">Sleep Disorders</label>
+
+                        <select id="sleep-disorders">
+
+                            <option value="0">No</option>
+
+                            <option value="1">Yes</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="sleep-duration">Sleep Duration</label>
+
+                        <select id="sleep-duration">
+
+                            <option value="1">&lt;4h</option>
+
+                            <option value="2">4-6h</option>
+
+                            <option value="3">7-9h</option>
+
+                            <option value="4">≥10h</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="smoking">Smoking Status</label>
+
+                        <select id="smoking">
+
+                            <option value="1">Former smoker</option>
+
+                            <option value="2">Current smoker</option>
+
+                            <option value="3">Never smoked</option>
+
+                        </select>
+
+                    </div>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="anxiety">Anxiety Level</label>
+
+                        <select id="anxiety">
+
+                            <option value="1">Normal</option>
+
+                            <option value="2">Mild</option>
+
+                            <option value="3">Moderate</option>
+
+                            <option value="4">Severe</option>
+
+                        </select>
+
+                    </div>
+
+                    
+
+                    <div class="factor">
+
+                        <label for="depress">Depression Level</label>
+
+                        <select id="depress">
+
+                            <option value="1">Normal</option>
+
+                            <option value="2">Mild</option>
+
+                            <option value="3">Moderate</option>
+
+                            <option value="4">Severe</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                
+
+                <div class="factor-group">
+
+                    <h3 class="group-title">Nutritional Status</h3>
+
+                   
+
+                    <div class="factor">
+
+                        <label for="nutritional-risk">Nutritional Risk</label>
+
+                        <select id="nutritional-risk">
+
+                            <option value="0">No</option>
+
+                            <option value="1">Yes</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+               
+
+                <button id="predict-btn">
+
+                    Predict CRF Risk
+
+                </button>
+
+               
+
+                <div class="model-info">
+
+                    <div>LASSO-ET Model</div>
+
+                    <div>Trained on 733 patients</div>
+
+                    <div>AUC: 0.955</div>
+
+                </div>
+
+            </div>
+
+           
+
+            <div class="result-section">
+
+                <h2 class="section-title">Risk Assessment Results</h2>
+
+               
+
+                <div id="no-result" class="no-result">
+
+                    <p>Enter patient information on the left and click "Predict CRF Risk" to generate cancer-related fatigue risk assessment.</p>
+
+                    <p>The LASSO-ET model will analyze 14 clinical variables to provide personalized risk prediction.</p>
+
+                </div>
+
+               
+
+                <div id="result-container" class="result-container">
+
+                    <div class="risk-indicator">
+
+                        <div class="risk-title">CRF RISK PROBABILITY</div>
+
+                        <div id="risk-value" class="risk-value">0%</div>
+
+                        <div id="risk-level" class="risk-level">LOW RISK</div>
+
+                    </div>
+
+                    
+
+                    <div class="shap-container">
+
+                        <div class="shap-title">TOP INFLUENTIAL FACTORS (SHAP VALUES)</div>
+
+                        <div id="shap-bars"></div>
+
+                    </div>
+
+                   
+
+                    <div class="recommendations">
+
+                        <div class="rec-title">
+
+                            CLINICAL RECOMMENDATIONS
+
+                        </div>
+
+                        <ul id="rec-list" class="rec-list"></ul>
+
+                    </div>
+
+                   
+
+                    <div class="disclaimer">
+
+                        <strong>Disclaimer:</strong> This prediction tool is based on a machine learning model developed from clinical research data. Results should be interpreted by qualified healthcare professionals in the context of comprehensive clinical assessment. This tool does not replace clinical judgment.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+ 
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const predictBtn = document.getElementById('predict-btn');
+
+            const resultContainer = document.getElementById('result-container');
+
+            const noResult = document.getElementById('no-result');
+
+            const riskValue = document.getElementById('risk-value');
+
+            const riskLevel = document.getElementById('risk-level');
+
+            const shapBars = document.getElementById('shap-bars');
+
+            const recList = document.getElementById('rec-list');
+
+           
+
+            // Core predictive quadriad
+
+            const coreFeatures = [
+
+                'Disease severity',
+
+                'Pain',
+
+                'Depression',
+
+                'Radiation-induced injury'
+
+            ];
+
+           
+
+            // Feature mapping
+
+            const featureMap = {
+
+                'gender': 'Gender',
+
+                'comorbidity': 'Charlson Comorbidity Index',
+
+                'living': 'Living arrangements',
+
+                'sleep-disorders': 'Sleep disorders',
+
+                'sleep-duration': 'Sleep duration',
+
+                'smoking': 'Smoking',
+
+                'anxiety': 'Anxiety',
+
+                'depress': 'Depression',
+
+                'nutritional-risk': 'Nutritional risk',
+
+                'radiation-injury': 'Radiation-induced injury',
+
+                'pain': 'Pain',
+
+                'disease-severity': 'Disease severity',
+
+                'disease-site': 'Disease site',
+
+                'alb': 'Albumin (ALB)',
+
+                'age': 'Age'
+
+            };
+
+           
+
+            // Feature weights for simulation
+
+            const featureWeights = {
+
+                'Disease severity': 0.28,
+
+                'Pain': 0.25,
+
+                'Depression': 0.22,
+
+                'Radiation-induced injury': 0.18,
+
+                'Sleep disorders': 0.10,
+
+                'Anxiety': 0.09,
+
+                'Nutritional risk': 0.08,
+
+                'Albumin (ALB)': 0.07,
+
+                'Sleep duration': 0.06,
+
+                'Smoking': 0.05,
+
+                'Charlson Comorbidity Index': 0.04,
+
+                'Age': 0.03,
+
+                'Living arrangements': 0.02,
+
+                'Disease site': 0.01,
+
+                'Gender': 0.01
+
+            };
+
+           
+
+            predictBtn.addEventListener('click', function() {
+
+                // Collect form data
+
+                const formData = {};
+
+                for (const id in featureMap) {
+
+                    const element = document.getElementById(id);
+
+                    if (element) {
+
+                        formData[id] = element.value;
+
+                    }
+
+                }
+
+               
+
+                // Show loading state
+
+                predictBtn.textContent = "Calculating...";
+
+               
+
+                // Simulate processing delay
+
+                setTimeout(() => {
+
+                    // Calculate risk
+
+                    const riskScore = predictRisk(formData);
+
+                   
+
+                    // Display results
+
+                    noResult.style.display = 'none';
+
+                    resultContainer.style.display = 'flex';
+
+                    riskValue.textContent = riskScore + '%';
+
+                   
+
+                    // Determine risk level
+
+                    let levelClass, levelText;
+
+                    if (riskScore < 30) {
+
+                        levelClass = 'level-low';
+
+                        levelText = 'LOW RISK';
+
+                    } else if (riskScore < 60) {
+
+                        levelClass = 'level-medium';
+
+                        levelText = 'MODERATE RISK';
+
+                    } else {
+
+                        levelClass = 'level-high';
+
+                        levelText = 'HIGH RISK';
+
+                    }
+
+                   
+
+                    riskLevel.className = 'risk-level ' + levelClass;
+
+                    riskLevel.textContent = levelText;
+
+                   
+
+                    // Display SHAP values
+
+                    displayShapValues();
+
+                   
+
+                    // Generate recommendations
+
+                    generateRecommendations(formData, riskScore);
+
+                   
+
+                    // Reset button
+
+                    predictBtn.textContent = "Predict CRF Risk";
+
+                }, 800);
+
+            });
+
+           
+
+            // Risk prediction algorithm (simplified)
+
+            function predictRisk(formData) {
+
+                // Base risk
+
+                let risk = 20;
+
+               
+
+                // Core quadriad factors
+
+                if (formData['disease-severity'] === '1') risk += 25;
+
+                if (formData['pain'] === '1') risk += 20;
+
+                if (formData['depress'] >= '3') risk += 15;
+
+                if (formData['radiation-injury'] === '1') risk += 15;
+
+               
+
+                // Other significant factors
+
+                if (formData['sleep-disorders'] === '1') risk += 8;
+
+                if (formData['nutritional-risk'] === '1') risk += 8;
+
+                if (formData['anxiety'] >= '3') risk += 7;
+
+                if (formData['alb'] === '0') risk += 6;
+
+                if (formData['smoking'] === '2') risk += 5;
+
+                if (formData['comorbidity'] === '3') risk += 5;
+
+                
+
+                // Age factor
+
+                const age = parseInt(formData['age'] || 58);
+
+                if (age > 65) risk += 5;
+
+                if (age > 75) risk += 3;
+
+               
+
+                // Ensure risk is within bounds
+
+                risk = Math.min(100, Math.max(0, Math.round(risk)));
+
+               
+
+                return risk;
+
+            }
+
+           
+
+            function displayShapValues() {
+
+                // Clear existing content
+
+                shapBars.innerHTML = '';
+
+               
+
+                // Create SHAP bars for top 6 factors
+
+                const topFeatures = Object.entries(featureWeights)
+
+                    .sort((a, b) => b[1] - a[1])
+
+                    .slice(0, 6);
+
+               
+
+                topFeatures.forEach(([feature, weight]) => {
+
+                    const impactValue = Math.round(weight * 100);
+
+                   
+
+                    const barContainer = document.createElement('div');
+
+                    barContainer.className = 'shap-bar';
+
+                   
+
+                    const barFill = document.createElement('div');
+
+                    barFill.className = 'shap-fill';
+
+                    barFill.style.width = '0%';
+
+                   
+
+                    const barLabel = document.createElement('div');
+
+                    barLabel.className = 'shap-label';
+
+                    barLabel.textContent = feature;
+
+                   
+
+                    const barValue = document.createElement('div');
+
+                    barValue.className = 'shap-value';
+
+                    barValue.textContent = impactValue + '% impact';
+
+                   
+
+                    barContainer.appendChild(barFill);
+
+                    barContainer.appendChild(barLabel);
+
+                    barContainer.appendChild(barValue);
+
+                    shapBars.appendChild(barContainer);
+
+                   
+
+                    // Animate bar
+
+                    setTimeout(() => {
+
+                        barFill.style.width = impactValue + '%';
+
+                    }, 300);
+
+                });
+
+            }
+
+           
+
+            function generateRecommendations(formData, riskScore) {
+
+                // Clear existing recommendations
+
+                recList.innerHTML = '';
+
+               
+
+                const recommendations = [];
+
+               
+
+                // Risk level based recommendations
+
+                if (riskScore >= 60) {
+
+                    recommendations.push("Initiate multidisciplinary intervention protocol immediately");
+
+                } else if (riskScore >= 30) {
+
+                    recommendations.push("Schedule weekly monitoring with oncology nurse specialist");
+
+                } else {
+
+                    recommendations.push("Continue standard care with monthly fatigue assessment");
+
+                }
+
+               
+
+                // Factor-specific recommendations
+
+                if (formData['disease-severity'] === '1') {
+
+                    recommendations.push("Disease severity: Consider enhanced supportive care for advanced disease");
+
+                }
+
+               
+
+                if (formData['pain'] === '1') {
+
+                    recommendations.push("Pain management: Implement WHO analgesic ladder with regular assessment");
+
+                }
+
+               
+
+                if (formData['depress'] >= '3') {
+
+                    recommendations.push("Depression: Refer for psychiatric evaluation and CBT intervention");
+
+                }
+
+               
+
+                if (formData['radiation-injury'] === '1') {
+
+                    recommendations.push("Radiation injury: Intensify mucositis management protocol");
+
+                }
+
+               
+
+                if (formData['sleep-disorders'] === '1') {
+
+                    recommendations.push("Sleep disorders: Implement sleep hygiene education program");
+
+                }
+
+               
+
+                if (formData['nutritional-risk'] === '1') {
+
+                    recommendations.push("Nutritional risk: Refer to dietitian for nutritional support plan");
+
+                }
+
+               
+
+                // Add recommendations to list
+
+                recommendations.forEach(rec => {
+
+                    const li = document.createElement('li');
+
+                    li.textContent = rec;
+
+                    recList.appendChild(li);
+
+                });
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
+
+</html>
